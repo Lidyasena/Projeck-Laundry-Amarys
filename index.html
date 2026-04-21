@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laundry Amarys – Sistem Informasi</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- =====================================================================
+     HALAMAN LOGIN
+     ===================================================================== -->
+<div id="screen-login" class="screen active">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="icon">🧺</div>
+      <h1>Laundry Amarys</h1>
+      <p>Sistem Informasi Manajemen Laundry</p>
+    </div>
+
+    <div class="form-group">
+      <label>Username</label>
+      <input
+        type="text"
+        id="inp-user"
+        value="admin"
+        placeholder="Masukkan username"
+        onkeydown="if(event.key==='Enter') doLogin()"
+      >
+    </div>
+
+    <div class="form-group">
+      <label>Password</label>
+      <input
+        type="password"
+        id="inp-pass"
+        value="admin123"
+        placeholder="Masukkan password"
+        onkeydown="if(event.key==='Enter') doLogin()"
+      >
+    </div>
+
+    <button class="btn btn-primary btn-full" onclick="doLogin()" style="margin-top:4px">
+      Masuk ke Sistem
+    </button>
+
+    <div id="login-err" class="error-msg">Username atau password salah. Coba lagi.</div>
+
+    <div style="margin-top:16px;background:var(--gray-50);border-radius:var(--radius);padding:10px 14px;font-size:12px;color:var(--gray-500)">
+      <b>Demo Login:</b><br>
+      Admin &rarr; <code>admin</code> / <code>admin123</code><br>
+      Pemilik &rarr; <code>pemilik</code> / <code>amaris2026</code>
+    </div>
+  </div>
+</div>
+
+
+<!-- =====================================================================
+     HALAMAN APLIKASI UTAMA
+     ===================================================================== -->
+<div id="screen-app" class="screen">
+
+  <!-- ── TOPBAR ── -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="logo-icon">🧺</span>
+      <div>
+        <div class="logo-text">Laundry Amarys</div>
+        <div class="logo-sub">Sistem Informasi Manajemen</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="user-pill">
+        <div class="user-avatar" id="usr-avatar">A</div>
+        <span class="user-name" id="usr-name">Admin</span>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">Keluar</button>
+    </div>
+  </div>
+
+  <!-- ── BODY (sidebar + konten) ── -->
+  <div class="app-body">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-section">Menu Utama</div>
+
+      <div class="sidebar-item active" id="nav-beranda" onclick="showPage('beranda')">
+        <span class="icon">🏠</span>
+        <span>Beranda</span>
+      </div>
+      <div class="sidebar-item" id="nav-pesanan" onclick="showPage('pesanan')">
+        <span class="icon">📋</span>
+        <span>Pesanan</span>
+      </div>
+      <div class="sidebar-item" id="nav-status" onclick="showPage('status')">
+        <span class="icon">🔄</span>
+        <span>Status Pesanan</span>
+      </div>
+
+      <div class="sidebar-section">Data</div>
+      <div class="sidebar-item" id="nav-pelanggan" onclick="showPage('pelanggan')">
+        <span class="icon">👥</span>
+        <span>Pelanggan</span>
+      </div>
+
+      <div class="sidebar-section">Laporan</div>
+      <div class="sidebar-item" id="nav-laporan" onclick="showPage('laporan')">
+        <span class="icon">📊</span>
+        <span>Laporan</span>
+      </div>
+    </div>
+
+    <!-- ── KONTEN UTAMA ── -->
+    <div class="main">
+
+      <!-- ── PAGE: BERANDA ── -->
+      <div class="page active" id="page-beranda">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Beranda</div>
+            <div class="page-sub" id="beranda-greeting">Selamat datang!</div>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('modal-pesanan')">+ Pesanan Baru</button>
+        </div>
+
+        <div class="stat-grid" id="stat-grid"></div>
+
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px">
+          <div class="card">
+            <div class="card-title">📋 Pesanan Terkini</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Pelanggan</th>
+                    <th>Layanan</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="tbl-recent"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">📊 Pesanan per Status</div>
+            <div id="mini-chart"></div>
+          </div>
+        </div>
+      </div><!-- /page-beranda -->
+
+
+      <!-- ── PAGE: PESANAN ── -->
+      <div class="page" id="page-pesanan">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Data Pesanan</div>
+            <div class="page-sub">Kelola semua pesanan masuk</div>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('modal-pesanan')">+ Pesanan Baru</button>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;gap:10px;margin-bottom:14px">
+            <div class="search-box" style="flex:1">
+              <span class="search-icon">🔍</span>
+              <input
+                type="text"
+                placeholder="Cari nama pelanggan..."
+                oninput="renderTblPesanan(this.value)"
+              >
+            </div>
+            <select class="filter-select" onchange="filterTblPesanan(this.value)">
+              <option value="">Semua Status</option>
+              <option value="menunggu">⏳ Menunggu</option>
+              <option value="cuci">🫧 Cuci</option>
+              <option value="kering">💨 Kering</option>
+              <option value="setrika">♨️ Setrika</option>
+              <option value="selesai">✅ Selesai</option>
+              <option value="diambil">📦 Diambil</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Tanggal</th>
+                  <th>Pelanggan</th>
+                  <th>Layanan</th>
+                  <th>Berat</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbl-pesanan"></tbody>
+            </table>
+          </div>
+        </div>
+      </div><!-- /page-pesanan -->
+
+
+      <!-- ── PAGE: STATUS PESANAN ── -->
+      <div class="page" id="page-status">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Status Pesanan</div>
+            <div class="page-sub">Monitor progres setiap pesanan secara real-time</div>
+          </div>
+        </div>
+
+        <div class="pills" id="pills-status">
+          <button class="pill active" onclick="setStatusFilter('semua', this)">Semua</button>
+          <button class="pill" onclick="setStatusFilter('menunggu', this)">⏳ Menunggu</button>
+          <button class="pill" onclick="setStatusFilter('cuci', this)">🫧 Cuci</button>
+          <button class="pill" onclick="setStatusFilter('kering', this)">💨 Kering</button>
+          <button class="pill" onclick="setStatusFilter('setrika', this)">♨️ Setrika</button>
+          <button class="pill" onclick="setStatusFilter('selesai', this)">✅ Selesai</button>
+          <button class="pill" onclick="setStatusFilter('diambil', this)">📦 Diambil</button>
+        </div>
+
+        <div id="order-cards"></div>
+      </div><!-- /page-status -->
+
+
+      <!-- ── PAGE: PELANGGAN ── -->
+      <div class="page" id="page-pelanggan">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Data Pelanggan</div>
+            <div class="page-sub">Riwayat pelanggan yang terdaftar</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Nama</th>
+                  <th>No. HP</th>
+                  <th>Total Pesanan</th>
+                  <th>Total Pengeluaran</th>
+                  <th>Terakhir</th>
+                </tr>
+              </thead>
+              <tbody id="tbl-pelanggan"></tbody>
+            </table>
+          </div>
+        </div>
+      </div><!-- /page-pelanggan -->
+
+
+      <!-- ── PAGE: LAPORAN ── -->
+      <div class="page" id="page-laporan">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Laporan Transaksi</div>
+            <div class="page-sub">Rekap pendapatan dan transaksi harian</div>
+          </div>
+          <button class="btn btn-outline" onclick="cetakLaporan()">🖨️ Cetak</button>
+        </div>
+
+        <div class="stat-grid" id="stat-laporan" style="grid-template-columns:repeat(3,1fr)"></div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+          <div class="card">
+            <div class="card-title">💰 Pendapatan per Layanan</div>
+            <div id="chart-layanan"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">📅 Pesanan per Hari (Minggu Ini)</div>
+            <div id="chart-harian"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📄 Semua Transaksi</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Tanggal</th>
+                  <th>Pelanggan</th>
+                  <th>Layanan</th>
+                  <th>Berat</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="tbl-laporan"></tbody>
+            </table>
+          </div>
+        </div>
+      </div><!-- /page-laporan -->
+
+    </div><!-- /main -->
+  </div><!-- /app-body -->
+</div><!-- /screen-app -->
+
+
+<!-- =====================================================================
+     MODAL: INPUT PESANAN BARU
+     ===================================================================== -->
+<div class="modal-backdrop" id="modal-pesanan">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>📋 Input Pesanan Baru</h3>
+      <button class="modal-close" onclick="closeModal('modal-pesanan')">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="row-2">
+        <div class="form-group">
+          <label>Nama Pelanggan *</label>
+          <input type="text" id="f-nama" placeholder="Nama lengkap">
+        </div>
+        <div class="form-group">
+          <label>No. HP *</label>
+          <input type="text" id="f-hp" placeholder="08xx-xxxx-xxxx">
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label>Jenis Layanan *</label>
+          <select id="f-layanan">
+            <option value="">-- Pilih Layanan --</option>
+            <option value="cuci_kering">Cuci + Kering (Rp 4.000/kg)</option>
+            <option value="cuci_setrika">Cuci + Setrika (Rp 5.000/kg)</option>
+            <option value="full_service">Full Service (Rp 7.000/kg)</option>
+            <option value="express">Express (Rp 10.000/kg)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Berat Laundry (kg) *</label>
+          <input type="number" id="f-berat" placeholder="0.0" min="0.5" step="0.5">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Catatan Khusus</label>
+        <textarea id="f-catatan" placeholder="Warna khusus, bahan sensitif, dll."></textarea>
+      </div>
+
+      <!-- Preview Nota -->
+      <div class="nota" id="nota-preview" style="display:none">
+        <div class="nota-title">🧺 NOTA PESANAN – LAUNDRY AMARIS</div>
+        <div class="nota-row"><span>Tanggal</span>  <span id="n-tgl">-</span></div>
+        <div class="nota-row"><span>Pelanggan</span><span id="n-nama">-</span></div>
+        <hr class="nota-divider">
+        <div class="nota-row"><span>Layanan</span>  <span id="n-layanan">-</span></div>
+        <div class="nota-row"><span>Berat</span>    <span id="n-berat">-</span></div>
+        <div class="nota-row"><span>Harga/kg</span> <span id="n-hargakg">-</span></div>
+        <hr class="nota-divider">
+        <div class="nota-total"><span>TOTAL</span>  <span id="n-total">Rp 0</span></div>
+        <div style="text-align:center;font-size:11px;color:var(--gray-400);margin-top:8px">
+          Terima kasih telah menggunakan layanan kami!
+        </div>
+      </div>
+    </div><!-- /modal-body -->
+
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-pesanan')">Batal</button>
+      <button class="btn btn-primary" onclick="simpanPesanan()">💾 Simpan Pesanan</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- =====================================================================
+     MODAL: DETAIL PESANAN
+     ===================================================================== -->
+<div class="modal-backdrop" id="modal-detail">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>Detail Pesanan</h3>
+      <button class="modal-close" onclick="closeModal('modal-detail')">✕</button>
+    </div>
+    <div class="modal-body" id="detail-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-detail')">Tutup</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- =====================================================================
+     TOAST NOTIFIKASI
+     ===================================================================== -->
+<div id="toast"></div>
+
+
+<!-- =====================================================================
+     SCRIPT
+     ===================================================================== -->
+<script src="script.js"></script>
+
+</body>
+</html>
